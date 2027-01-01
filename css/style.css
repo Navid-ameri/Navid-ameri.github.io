@@ -343,3 +343,32 @@ dialog .round{background:#1a0b38;border-color:#7c43e2;color:#fff}
 .top .round .i{width:21px;height:21px;stroke-width:2.3}
 :root[data-theme=light] .top .round{border-color:#8a3ff0;background:#fff;color:#4a139c;box-shadow:0 0 0 3px #a45bff1a,0 6px 16px #6c3fc126}
 :root[data-theme=light] .top .round:hover{background:#f3e9ff;border-color:#e0149a}
+.cta .askme{direction:inherit;background:#fff;border-color:#fff;color:#5a14b8;font-weight:700}.cta .askme .i{color:#e0149a}
+.fab{position:fixed;z-index:25;inset-inline-end:20px;bottom:calc(20px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:9px;min-height:50px;padding:8px 20px;border:0;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;font-size:15px;box-shadow:0 12px 32px #a01bff73;transition:opacity .3s,translate .3s,visibility .3s}
+.fab:not(.in){opacity:0;visibility:hidden;translate:0 20px}.fab[hidden]{display:none}
+dialog.ask[open]{display:grid;place-items:center;overflow:hidden}
+dialog.ask::backdrop{background:#05020fcc;backdrop-filter:blur(6px)}
+.sheet{position:relative;width:min(520px,100vw - 28px);max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;padding:26px 26px 22px;border-radius:28px;border:1px solid #a45bff80;background:linear-gradient(165deg,#22104a,#120828 60%) padding-box;color:#fff;box-shadow:0 30px 90px #000a;--ink:#fff;--soft:#d9d0f2;--mute:#b3a6d3;--line:#7c43e266;--glass:#1a0b38;animation:rise-in .28s cubic-bezier(.2,.8,.3,1)}
+.sheet>.x{position:absolute;top:18px;inset-inline-end:18px;width:42px;height:42px;z-index:1}
+.sheet h2{font-size:22px;line-height:1.6;font-weight:700;padding-inline-end:52px}
+.sheet .lead{color:var(--soft);font-size:14.5px;line-height:1.8}
+.sheet .f{display:block;margin-top:14px}.sheet .f b,.sheet legend{display:block;font-size:14px;font-weight:700;line-height:1.7;margin-bottom:5px;padding:0}
+.sheet :is(input:not([type=radio]),textarea){width:100%;display:block;font:inherit;font-size:16px;line-height:1.7;color:#fff;background:#0c0520;border:1.5px solid #7c43e280;border-radius:14px;padding:9px 14px;transition:border-color .2s,box-shadow .2s;resize:none}
+.sheet :is(input,textarea)::placeholder{color:#8f82b5;opacity:1}
+.sheet input[dir=ltr]{text-align:left}[dir=rtl] .sheet input[dir=ltr]:placeholder-shown{text-align:right}
+.sheet :is(input:not([type=radio]),textarea):focus{outline:0;border-color:#ff5fc6;box-shadow:0 0 0 3px #ff1fae33}
+.sheet .f small{display:none;color:#ff9ccf;font-size:13px;line-height:1.7;margin-top:4px}.sheet .f.bad small{display:block}.sheet .f.bad input{border-color:#ff5f8f}
+.sheet fieldset{border:0;margin:14px 0 0;padding:0}.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;cursor:pointer}.opts input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.opts span{display:block;padding:6px 14px;border-radius:999px;border:1.5px solid #7c43e280;background:#0c0520;color:var(--soft);font-size:13.5px;line-height:1.7;transition:.2s}
+.opts input:checked+span{background:var(--grad) border-box;border-color:transparent;color:#fff;font-weight:700}.opts input:focus-visible+span{outline:2px solid #ff5fc6;outline-offset:2px}
+.sheet .go{width:100%;justify-content:center;margin-top:18px}.sheet .go[disabled]{opacity:.65;cursor:progress}
+.sheet .tiny{color:var(--mute);font-size:12px;line-height:1.7;text-align:center;margin-top:10px}
+.sheet .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sheet :is(.done,.fail){text-align:center;padding:26px 6px 10px}.sheet :is(.done,.fail)[hidden],.sheet form[hidden]{display:none}
+.sheet :is(.done,.fail)>.i{width:58px;height:58px;color:#ff5fc6;stroke-width:1.6;margin-bottom:8px}.sheet .done>.i{color:#5fe3a1}.sheet :is(.done,.fail) h2{padding:0}
+.sheet :is(.done,.fail) p{color:var(--soft);line-height:1.95;margin-top:6px;text-wrap:balance}.sheet .done .btn{margin-top:18px}.sheet .fail .btns{justify-content:center}
+@keyframes rise-in{from{opacity:0;translate:0 24px}}
+@media(max-width:680px){.fab{inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:46px;padding:7px 17px;font-size:14px}dialog.ask[open]{place-items:end center}.sheet{width:100vw;max-height:92dvh;border-radius:26px 26px 0 0;border-width:1px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}.sheet h2{font-size:20px}.sheet>.x{top:14px;inset-inline-end:14px}}
+.cta p{flex:1 1 100%;text-align:center}.cta{gap:14px 20px}
+@media(min-width:901px) and (max-width:1120px){.cta .plane{display:none}}

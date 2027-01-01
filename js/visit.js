@@ -115,8 +115,9 @@ const person = () => {
 };
 
 if (!own() && !fake()) {
-  const v = load() || { secs: 0, pages: [], acts: [], from: source(), first: page, hand: 0, state: 0 };
+  const v = load() || { secs: 0, pages: [], acts: [], time: {}, shots: 0, deep: 0, from: source(), first: page, hand: 0, state: 0 };
   if (v.state === 1) v.state = 0;
+  v.time = v.time || {};
   if (v.pages[v.pages.length - 1] !== page && v.pages.length < 12) v.pages.push(page);
   save(v);
 
@@ -157,27 +158,36 @@ if (!own() && !fake()) {
   setInterval(() => {
     if (document.visibilityState !== 'visible') return;
     v.secs++;
+    v.time[page] = (v.time[page] || 0) + 1;
     if (v.secs % 5 === 0) save(v);
     check();
   }, 1000);
 
+  addEventListener('scroll', () => {
+    const room = document.documentElement.scrollHeight - innerHeight;
+    if (room > 200) v.deep = Math.max(v.deep || 0, Math.min(100, Math.round(scrollY / room * 100)));
+  }, { passive: true });
+  const act = name => { if (!v.acts.includes(name)) { v.acts.push(name); save(v); } };
+  addEventListener('navid-ask', e => act(e.detail));
+
   let inside = false;
   document.addEventListener('click', e => {
+    if (e.isTrusted && e.target.closest && e.target.closest('[data-full],.pv,.nx')) v.shots = Math.min(99, (v.shots || 0) + 1);
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a || !e.isTrusted) return;
     if (a.host === location.host) { inside = a.pathname !== location.pathname; return; }
     const name = /t\.me/.test(a.host) ? 'telegram' : /instagram/.test(a.host) ? 'instagram' : '';
-    if (name && !v.acts.includes(name)) v.acts.push(name);
+    if (name) act(name);
   }, true);
 
   let told = '';
   const leave = () => {
     save(v);
     if (v.state !== 2 || inside) return;
-    const mark = v.pages.length + '|' + v.acts.length + '|' + Math.floor(v.secs / 10);
+    const mark = v.pages.length + '|' + v.acts.length + '|' + v.shots + '|' + Math.floor(v.secs / 10);
     if (mark === told) return;
     told = mark;
-    post({ t: 'leave', id: v.me.id, pages: v.pages, secs: v.secs, acts: v.acts });
+    post({ t: 'leave', id: v.me.id, pages: v.pages, secs: v.secs, acts: v.acts, time: v.time, shots: v.shots || 0, deep: v.deep || 0 });
   };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); });
   addEventListener('pagehide', leave);

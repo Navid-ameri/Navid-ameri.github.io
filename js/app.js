@@ -193,7 +193,7 @@ if (stage) $('.kinds').addEventListener('click', e => {
   b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm ? 'auto' : 'smooth' });
 });
 
-const box = $('dialog');
+const box = $('dialog.view');
 if (box) {
   const all = $$('[data-full]');
   const img = $('img', box), cap = $('p', box);
