@@ -376,3 +376,4 @@ dialog.ask::backdrop{background:#05020fcc;backdrop-filter:blur(6px)}
 @media(min-width:681px) and (max-height:720px){.sheet{padding:18px 24px 14px}.sheet textarea{min-height:64px;height:64px}}
 .sheet .pair{display:grid;grid-template-columns:3fr 2fr;gap:0 12px}
 .sheet .fail .btns{gap:10px}
+html .sheet.sheet>.round.x{background:#1a0b38;border:1px solid #7c43e2;color:#fff;box-shadow:none}html .sheet.sheet>.round.x:hover{border-color:#ff5fc6}
