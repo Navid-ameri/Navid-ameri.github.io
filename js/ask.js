@@ -7,7 +7,7 @@ const go = $('.go', form), label = $('span', go), fab = $('.fab');
 const idle = label.textContent;
 const page = location.pathname.split('/').pop().replace('.html', '') || 'index';
 const tell = name => dispatchEvent(new CustomEvent('navid-ask', { detail: name }));
-let busy = false, opened = 0, lines = '';
+let busy = false, opened = 0, warm = 0, lines = '';
 const copy = $('.copy-it', fail), copied = $('span', copy);
 
 const show = part => {
@@ -20,6 +20,10 @@ const open = () => {
   opened = Date.now();
   box.showModal();
   tell('form');
+  if (Date.now() - warm > 60000) {
+    warm = Date.now();
+    store.call(8000, {}).catch(() => {});
+  }
 };
 document.querySelectorAll('[data-ask]').forEach(b => b.addEventListener('click', open));
 box.querySelectorAll('.x').forEach(b => b.addEventListener('click', () => box.close()));
@@ -72,15 +76,8 @@ const seen = () => {
   try { return JSON.parse(sessionStorage.getItem('navid-visit')) || {}; } catch { return {}; }
 };
 const deliver = async d => {
-  let version = '', reached = true;
-  try { version = await (await store.call(8000, { mode: 'cors' })).text(); } catch { reached = false; }
-  const body = JSON.stringify(d);
-  if (/^ok \d/.test(version)) {
-    const r = await store.call(30000, { mode: 'cors', method: 'POST', body });
-    return (await r.text()).trim() === 'saved';
-  }
-  await store.call(reached ? 20000 : 8000, { method: 'POST', body });
-  return true;
+  const r = await store.call(16000, { mode: 'cors', method: 'POST', body: JSON.stringify(d) });
+  return (await r.text()).trim() === 'saved';
 };
 
 form.addEventListener('submit', async e => {
@@ -98,14 +95,13 @@ form.addEventListener('submit', async e => {
   let sent = false;
   const d = {
     t: 'ask', id: person(), page, name, contact, city, want: pick ? pick.value : '', text, pages: s.pages || [], time: s.time || {},
-    site: document.documentElement.lang,
-    kind: 'Android', model: `درخواست مشاوره از ${name}`.slice(0, 40), app: contact.slice(0, 30), isp: text.slice(0, 80) || 'بدون توضیح', from: want, zone: text.slice(80, 120),
   };
   try { sent = await deliver(d); } catch {}
   busy = go.disabled = false;
   label.textContent = idle;
   if (sent) {
     store.drop('ask', d.id);
+    store.post({ t: 'note', id: d.id });
     tell('sent');
     form.reset();
     show(done);

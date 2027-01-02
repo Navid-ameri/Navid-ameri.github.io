@@ -1,6 +1,5 @@
 {
 const box = window.navidBox;
-const GAP = 30 * 60 * 1000;
 
 const nav = navigator;
 const ua = nav.userAgent;
@@ -71,18 +70,19 @@ const get = async url => {
   } catch { return null; } finally { clearTimeout(t); }
 };
 
+const num = v => (String(v || '').match(/\d+/) || [''])[0];
 const PLACES = {
   w: ['https://ipwho.is/?fields=success,ip,city,region,country,country_code,connection,timezone', j => {
     const c = j.connection || {}, z = j.timezone || {};
-    return j.success === false ? null : { ip: j.ip, cc: j.country_code, region: j.region, city: j.city, country: j.country, isp: c.isp || c.org, net: c.type, ipzone: z.id, off: z.offset };
+    return j.success === false ? null : { ip: j.ip, cc: j.country_code, region: j.region, city: j.city, country: j.country, isp: c.isp || c.org, as: num(c.asn), net: c.type, ipzone: z.id, off: z.offset };
   }],
   q: ['https://api.ipquery.io/?format=json', j => {
     const l = j.location || {}, i = j.isp || {}, r = j.risk || {};
-    return { ip: j.ip, cc: l.country_code, region: l.state, city: l.city, country: l.country, isp: i.isp || i.org, ipzone: l.timezone, risk: (r.is_mobile ? 'm' : '') + (r.is_vpn || r.is_proxy || r.is_tor ? 'v' : '') + (r.is_datacenter ? 'd' : '') };
+    return { ip: j.ip, cc: l.country_code, region: l.state, city: l.city, country: l.country, isp: i.isp || i.org, as: num(i.asn), ipzone: l.timezone, risk: (r.is_mobile ? 'm' : '') + (r.is_vpn || r.is_proxy || r.is_tor ? 'v' : '') + (r.is_datacenter ? 'd' : '') };
   }],
-  i: ['https://api.ipapi.is/', j => ({ ip: j.ip, cc: j.country === 'Iran' ? 'IR' : '', region: j.region, city: j.city, country: j.country, isp: typeof j.company === 'string' ? j.company : '', ipzone: j.timezone })],
-  f: ['https://free.freeipapi.com/api/json', j => ({ ip: j.ipAddress, cc: j.countryCode, region: j.regionName, city: j.cityName, country: j.countryName, isp: j.asnOrganization })],
-  s: ['https://api.ip.sb/geoip', j => ({ ip: j.ip, cc: j.country_code, region: j.region, city: j.city, country: j.country, isp: j.isp || j.organization, ipzone: j.timezone })],
+  i: ['https://api.ipapi.is/', j => ({ ip: j.ip, cc: j.country === 'Iran' ? 'IR' : '', region: j.region, city: j.city, country: j.country, isp: typeof j.company === 'string' ? j.company : '', as: num(j.asn), ipzone: j.timezone })],
+  f: ['https://free.freeipapi.com/api/json', j => ({ ip: j.ipAddress, cc: j.countryCode, region: j.regionName, city: j.cityName, country: j.countryName, isp: j.asnOrganization, as: num(j.asn) })],
+  s: ['https://api.ip.sb/geoip', j => ({ ip: j.ip, cc: j.country_code, region: j.region, city: j.city, country: j.country, isp: j.isp || j.organization, as: num(j.asn), ipzone: j.timezone })],
 };
 const short = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
 const found = {};
@@ -100,7 +100,7 @@ const where = () => {
   for (const k of ['w', 'q', 'i', 'f', 's', 'z']) {
     const r = found[k];
     if (!r) continue;
-    for (const n of ['ip', 'cc', 'city', 'region', 'country', 'isp', 'net', 'ipzone', 'risk']) if (!o[n] && r[n]) o[n] = short(r[n], 45);
+    for (const n of ['ip', 'cc', 'city', 'region', 'country', 'isp', 'as', 'net', 'ipzone', 'risk']) if (!o[n] && r[n]) o[n] = short(r[n], 45);
     if (o.off === undefined && typeof r.off === 'number') o.off = r.off;
     if (k !== 'z') src.push([k, short(r.cc, 2) || short(r.country, 14), short(r.region, 28), short(r.city, 28)]);
   }
@@ -119,6 +119,16 @@ const page = location.pathname.split('/').pop().replace('.html', '') || 'index';
 const load = () => { try { return JSON.parse(sessionStorage.getItem('navid-visit')); } catch { return null; } };
 const save = v => { try { sessionStorage.setItem('navid-visit', JSON.stringify(v)); } catch {} };
 
+const walked = () => {
+  let t = 0;
+  try {
+    t = +sessionStorage.getItem('navid-go') || 0;
+    sessionStorage.removeItem('navid-go');
+  } catch {}
+  const n = performance.getEntriesByType('navigation')[0];
+  return Date.now() - t < 120000 || !!n && n.type === 'back_forward';
+};
+
 const own = () => {
   try {
     if (location.hash === '#navid') localStorage.setItem('navid-own', '1');
@@ -133,16 +143,14 @@ const person = () => {
     id = Array.from(a, x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join('');
     localStorage.setItem('navid-id', id);
   }
-  const last = +localStorage.getItem('navid-last') || 0;
-  localStorage.setItem('navid-last', String(Date.now()));
-  if (Date.now() - last < GAP) return null;
   const times = (parseInt(localStorage.getItem('navid-times'), 10) || 0) + 1;
   localStorage.setItem('navid-times', String(times));
   return { id, times };
 };
 
 if (!own() && !fake()) {
-  const v = load() || { secs: 0, pages: [], acts: [], time: {}, shots: 0, deep: 0, from: source(), first: page, hand: 0, state: 0 };
+  const before = load();
+  const v = before && walked() ? before : { secs: 0, pages: [], acts: [], time: {}, shots: 0, deep: 0, from: source(), first: page, hand: 0, state: 0 };
   if (v.state === 1) v.state = 0;
   v.time = v.time || {};
   if (v.pages[v.pages.length - 1] !== page && v.pages.length < 12) v.pages.push(page);
@@ -221,7 +229,11 @@ if (!own() && !fake()) {
     if (e.isTrusted && e.target.closest && e.target.closest('[data-full],.pv,.nx')) v.shots = Math.min(99, (v.shots || 0) + 1);
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a || !e.isTrusted) return;
-    if (a.host === location.host) { inside = a.pathname !== location.pathname; return; }
+    if (a.host === location.host) {
+      inside = a.pathname !== location.pathname;
+      if (inside) try { sessionStorage.setItem('navid-go', String(Date.now())); } catch {}
+      return;
+    }
     const name = /t\.me/.test(a.host) ? 'telegram' : /instagram/.test(a.host) ? 'instagram' : '';
     if (name) act(name);
   }, true);
