@@ -364,7 +364,7 @@ dialog.ask::backdrop{background:#05020fcc;backdrop-filter:blur(6px)}
 .opts input:checked+span{background:var(--grad) border-box;border-color:transparent;color:#fff;font-weight:700}.opts input:focus-visible+span{outline:2px solid #ff5fc6;outline-offset:2px}
 .sheet .go{width:100%;justify-content:center;margin-top:18px}.sheet .go[disabled]{opacity:.65;cursor:progress}
 .sheet .tiny{color:var(--mute);font-size:12px;line-height:1.7;text-align:center;margin-top:10px}
-.sheet .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sheet .hp{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .sheet :is(.done,.fail){text-align:center;padding:26px 6px 10px}.sheet :is(.done,.fail)[hidden],.sheet form[hidden]{display:none}
 .sheet :is(.done,.fail)>.i{width:58px;height:58px;color:#ff5fc6;stroke-width:1.6;margin-bottom:8px}.sheet .done>.i{color:#5fe3a1}.sheet :is(.done,.fail) h2{padding:0}
 .sheet :is(.done,.fail) p{color:var(--soft);line-height:1.95;margin-top:6px;text-wrap:balance}.sheet .done .btn{margin-top:18px}.sheet .fail .btns{justify-content:center}
