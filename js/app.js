@@ -218,4 +218,15 @@ if (box) {
     if (Math.abs(d) > 45) go(at + ((d > 0) === rtl ? 1 : -1));
   });
 }
+
+const here = document.currentScript && document.currentScript.src;
+if ('serviceWorker' in navigator && isSecureContext && here && /^http/.test(location.protocol)) {
+  const path = new URL('../sw.js', here).pathname;
+  const worker = window.trustedTypes ? trustedTypes.createPolicy('navid', { createScriptURL: () => path }).createScriptURL('') : path;
+  addEventListener('load', () => navigator.serviceWorker.register(worker).catch(() => {}));
+  setTimeout(() => {
+    const c = navigator.connection || {}, w = navigator.serviceWorker.controller;
+    if (w && !c.saveData && (/^(wifi|ethernet)$/.test(c.type) || (!c.type && !navigator.maxTouchPoints))) w.postMessage('fill');
+  }, 12000);
+}
 }

@@ -1,5 +1,5 @@
 {
-const to = 'https://script.google.com/macros/s/AKfycbxzhYu9cERUUldRaeOvg108WBc8U_XPxEi0x_0EK2YhIO6wAyiVPXgXU5mfkdTo3T5H/exec';
+const store = window.navidBox;
 const $ = (s, r = document) => r.querySelector(s);
 const box = $('dialog.ask');
 const form = $('form', box), done = $('.done', box), fail = $('.fail', box);
@@ -7,7 +7,8 @@ const go = $('.go', form), label = $('span', go), fab = $('.fab');
 const idle = label.textContent;
 const page = location.pathname.split('/').pop().replace('.html', '') || 'index';
 const tell = name => dispatchEvent(new CustomEvent('navid-ask', { detail: name }));
-let busy = false, opened = 0;
+let busy = false, opened = 0, lines = '';
+const copy = $('.copy-it', fail), copied = $('span', copy);
 
 const show = part => {
   for (const x of [form, done, fail]) x.hidden = x !== part;
@@ -24,6 +25,18 @@ document.querySelectorAll('[data-ask]').forEach(b => b.addEventListener('click',
 box.querySelectorAll('.x').forEach(b => b.addEventListener('click', () => box.close()));
 box.addEventListener('pointerdown', e => { if (e.target === box) box.close(); });
 $('.again', box).addEventListener('click', () => show(form));
+
+copy.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(lines); } catch {
+    const t = document.createElement('textarea');
+    t.value = lines;
+    $('.sheet', box).append(t);
+    t.select();
+    document.execCommand('copy');
+    t.remove();
+  }
+  copied.textContent = copied.dataset.ok;
+});
 
 const latin = s => s.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const reach = raw => {
@@ -58,28 +71,22 @@ const person = () => {
 const seen = () => {
   try { return JSON.parse(sessionStorage.getItem('navid-visit')) || {}; } catch { return {}; }
 };
-const call = async (ms, options) => {
-  const c = new AbortController();
-  const t = setTimeout(() => c.abort(), ms);
-  try { return await fetch(to, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: c.signal, ...options }); } finally { clearTimeout(t); }
-};
-
 const deliver = async d => {
-  let version = '';
-  try { version = await (await call(9000)).text(); } catch {}
+  let version = '', reached = true;
+  try { version = await (await store.call(8000, { mode: 'cors' })).text(); } catch { reached = false; }
   const body = JSON.stringify(d);
   if (/^ok \d/.test(version)) {
-    const r = await call(30000, { method: 'POST', body });
+    const r = await store.call(30000, { mode: 'cors', method: 'POST', body });
     return (await r.text()).trim() === 'saved';
   }
-  await call(20000, { method: 'POST', mode: 'no-cors', body });
+  await store.call(reached ? 20000 : 8000, { method: 'POST', body });
   return true;
 };
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
   if (busy) return;
-  const name = value('name'), contact = reach(value('contact')), text = value('text');
+  const name = value('name'), contact = reach(value('contact')), city = value('city'), text = value('text');
   const ok = [mark('name', name.length > 1), mark('contact', !!contact)];
   if (ok.includes(false)) { form.elements[ok[0] ? 'contact' : 'name'].focus(); return; }
   if (value('site') || Date.now() - opened < 1500) { show(done); return; }
@@ -89,22 +96,24 @@ form.addEventListener('submit', async e => {
   busy = go.disabled = true;
   label.textContent = go.dataset.wait;
   let sent = false;
-  try {
-    sent = await deliver({
-      t: 'ask', id: person(), page, name, contact, want: pick ? pick.value : '', text, pages: s.pages || [], time: s.time || {},
-      site: document.documentElement.lang,
-      kind: 'Android', model: `درخواست مشاوره از ${name}`.slice(0, 40), app: contact.slice(0, 30), isp: text.slice(0, 80) || 'بدون توضیح', from: want, zone: text.slice(80, 120),
-    });
-  } catch {}
+  const d = {
+    t: 'ask', id: person(), page, name, contact, city, want: pick ? pick.value : '', text, pages: s.pages || [], time: s.time || {},
+    site: document.documentElement.lang,
+    kind: 'Android', model: `درخواست مشاوره از ${name}`.slice(0, 40), app: contact.slice(0, 30), isp: text.slice(0, 80) || 'بدون توضیح', from: want, zone: text.slice(80, 120),
+  };
+  try { sent = await deliver(d); } catch {}
   busy = go.disabled = false;
   label.textContent = idle;
   if (sent) {
+    store.drop('ask', d.id);
     tell('sent');
     form.reset();
     show(done);
     return;
   }
-  const lines = [name, contact, want, text].filter(Boolean).join('\n');
+  store.put(d);
+  lines = [name, contact, city, want, text].filter(Boolean).join('\n');
+  copied.textContent = copied.dataset.copy;
   $('a', fail).href = 'https://t.me/imw_naviiid?text=' + encodeURIComponent(lines);
   show(fail);
 });

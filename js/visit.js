@@ -1,5 +1,5 @@
 {
-const to = 'https://script.google.com/macros/s/AKfycbxzhYu9cERUUldRaeOvg108WBc8U_XPxEi0x_0EK2YhIO6wAyiVPXgXU5mfkdTo3T5H/exec';
+const box = window.navidBox;
 const GAP = 30 * 60 * 1000;
 
 const nav = navigator;
@@ -48,6 +48,7 @@ const browser = () => {
 
 const detail = async () => {
   let model = (ua.match(/Android [\d.]+; (?:[a-z]{2}[-_][a-zA-Z]{2}; )?([^;)]+?)(?: Build|[;)])/) || [])[1] || '';
+  model = model.replace(/^samsung\s+(?=SM-)/i, '');
   if (/^(K|wv|Mobile|Tablet)$/.test(model)) model = '';
   let os = (ua.match(/Android ([\d.]+)/) || ua.match(/OS (\d+[_\d]*) like Mac/) || [])[1] || '';
   try {
@@ -70,27 +71,53 @@ const get = async url => {
   } catch { return null; } finally { clearTimeout(t); }
 };
 
-const geo = async () => {
-  const spare = get('https://api.ipify.org?format=json');
-  const j = await get('https://ipwho.is/?fields=success,ip,city,region,country,country_code,connection,timezone');
-  if (j && j.success !== false && j.ip) {
+const PLACES = {
+  w: ['https://ipwho.is/?fields=success,ip,city,region,country,country_code,connection,timezone', j => {
     const c = j.connection || {}, z = j.timezone || {};
-    return { ip: j.ip, city: j.city, region: j.region, country: j.country, cc: j.country_code, isp: c.isp || c.org, net: c.type, ipzone: z.id, off: z.offset };
+    return j.success === false ? null : { ip: j.ip, cc: j.country_code, region: j.region, city: j.city, country: j.country, isp: c.isp || c.org, net: c.type, ipzone: z.id, off: z.offset };
+  }],
+  q: ['https://api.ipquery.io/?format=json', j => {
+    const l = j.location || {}, i = j.isp || {}, r = j.risk || {};
+    return { ip: j.ip, cc: l.country_code, region: l.state, city: l.city, country: l.country, isp: i.isp || i.org, ipzone: l.timezone, risk: (r.is_mobile ? 'm' : '') + (r.is_vpn || r.is_proxy || r.is_tor ? 'v' : '') + (r.is_datacenter ? 'd' : '') };
+  }],
+  i: ['https://api.ipapi.is/', j => ({ ip: j.ip, cc: j.country === 'Iran' ? 'IR' : '', region: j.region, city: j.city, country: j.country, isp: typeof j.company === 'string' ? j.company : '', ipzone: j.timezone })],
+  f: ['https://free.freeipapi.com/api/json', j => ({ ip: j.ipAddress, cc: j.countryCode, region: j.regionName, city: j.cityName, country: j.countryName, isp: j.asnOrganization })],
+  s: ['https://api.ip.sb/geoip', j => ({ ip: j.ip, cc: j.country_code, region: j.region, city: j.city, country: j.country, isp: j.isp || j.organization, ipzone: j.timezone })],
+};
+const short = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+const found = {};
+const geo = () => Promise.all([
+  ...Object.entries(PLACES).map(async ([k, [url, read]]) => {
+    try {
+      const j = await get(url), r = j && read(j);
+      if (r && r.ip) found[k] = r;
+    } catch {}
+  }),
+  get('https://api.ipify.org?format=json').then(j => { if (j && j.ip) found.z = { ip: j.ip }; }),
+]);
+const where = () => {
+  const o = {}, src = [];
+  for (const k of ['w', 'q', 'i', 'f', 's', 'z']) {
+    const r = found[k];
+    if (!r) continue;
+    for (const n of ['ip', 'cc', 'city', 'region', 'country', 'isp', 'net', 'ipzone', 'risk']) if (!o[n] && r[n]) o[n] = short(r[n], 45);
+    if (o.off === undefined && typeof r.off === 'number') o.off = r.off;
+    if (k !== 'z') src.push([k, short(r.cc, 2) || short(r.country, 14), short(r.region, 28), short(r.city, 28)]);
   }
-  const k = await spare;
-  return k && k.ip ? { ip: k.ip } : {};
+  if (src.length) o.src = src;
+  return o;
 };
 
 const source = () => {
-  const tag = (location.search.match(/^\?([a-z]{2,12})$/) || [])[1];
+  const tag = (location.search.match(/^\?([a-z]{2,12})=?(?:&|$)/) || [])[1];
   if (tag) return tag;
-  try { return document.referrer ? new URL(document.referrer).hostname : ''; } catch { return ''; }
+  try { if (document.referrer) return new URL(document.referrer).hostname; } catch {}
+  return /[?&](igsh|igshid)=/.test(location.search) ? 'instagram' : '';
 };
 
 const page = location.pathname.split('/').pop().replace('.html', '') || 'index';
 const load = () => { try { return JSON.parse(sessionStorage.getItem('navid-visit')); } catch { return null; } };
 const save = v => { try { sessionStorage.setItem('navid-visit', JSON.stringify(v)); } catch {} };
-const post = o => fetch(to, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, referrerPolicy: 'no-referrer', body: JSON.stringify(o) }).catch(() => {});
 
 const own = () => {
   try {
@@ -121,6 +148,15 @@ if (!own() && !fake()) {
   if (v.pages[v.pages.length - 1] !== page && v.pages.length < 12) v.pages.push(page);
   save(v);
 
+  const hello = () => {
+    if (!v.me) return;
+    const code = v.me.id.slice(0, 4).toUpperCase();
+    const text = document.documentElement.lang === 'en' ? `Hi, I am writing from your website. (Visit code: ${code})` : `سلام، از سایتتان پیام می‌دهم. (کد بازدید: ${code})`;
+    for (const a of document.querySelectorAll('a[href="https://t.me/imw_naviiid"]')) a.href += '?text=' + encodeURIComponent(text);
+  };
+  hello();
+
+  let fire = null;
   const send = async () => {
     v.state = 1;
     let me = v.me;
@@ -128,22 +164,32 @@ if (!own() && !fake()) {
     if (!me) { v.state = 3; save(v); return; }
     v.me = me;
     save(v);
-    const [d, g] = await Promise.all([detail(), geo()]);
-    const c = nav.connection || {};
-    v.state = 2;
-    save(v);
-    post({
-      ...me, h: 1, kind, model: d.model, os: d.os, odd: d.odd, app: browser(), page: v.first, ...g,
-      from: v.from,
-      site: document.documentElement.lang,
-      lang: nav.language,
-      zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      tz: -new Date().getTimezoneOffset(),
-      size: `${screen.width}x${screen.height}`,
-      dpr: Math.round((devicePixelRatio || 1) * 100) / 100,
-      link: c.type || '', speed: c.effectiveType || '', mem: nav.deviceMemory || 0,
-      dark: matchMedia('(prefers-color-scheme:dark)').matches ? 1 : 0,
-    });
+    hello();
+    let d = {};
+    fire = async () => {
+      fire = null;
+      v.state = 2;
+      save(v);
+      const c = nav.connection || {};
+      const o = {
+        ...me, h: 1, kind, model: d.model || '', os: d.os || '', odd: d.odd || 0, app: browser(), page: v.first, ...where(),
+        from: v.from,
+        site: document.documentElement.lang,
+        lang: nav.language,
+        zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        tz: -new Date().getTimezoneOffset(),
+        size: `${screen.width}x${screen.height}`,
+        dpr: Math.round((devicePixelRatio || 1) * 100) / 100,
+        link: c.type || '',
+      };
+      if (await box.post(o)) return;
+      v.boxed = 1;
+      save(v);
+      box.put(o);
+    };
+    d = await detail();
+    await Promise.race([geo(), new Promise(r => setTimeout(r, 5200))]);
+    if (fire) fire();
   };
 
   const check = () => { if (!v.state && v.hand && v.secs >= 3) send(); };
@@ -181,16 +227,21 @@ if (!own() && !fake()) {
   }, true);
 
   let told = '';
-  const leave = () => {
+  const leave = gone => {
+    if (fire && !inside) {
+      if (gone || Object.keys(found).length) fire();
+      else setTimeout(() => { if (fire) fire(); }, 1500);
+    }
     save(v);
     if (v.state !== 2 || inside) return;
     const mark = v.pages.length + '|' + v.acts.length + '|' + v.shots + '|' + Math.floor(v.secs / 10);
     if (mark === told) return;
     told = mark;
-    post({ t: 'leave', id: v.me.id, pages: v.pages, secs: v.secs, acts: v.acts, time: v.time, shots: v.shots || 0, deep: v.deep || 0 });
+    const o = { t: 'leave', id: v.me.id, pages: v.pages, secs: v.secs, acts: v.acts, time: v.time, shots: v.shots || 0, deep: v.deep || 0 };
+    if (v.boxed) box.put(o); else box.post(o);
   };
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); });
-  addEventListener('pagehide', leave);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(false); });
+  addEventListener('pagehide', () => leave(true));
   addEventListener('pageshow', () => { inside = false; });
 }
 }

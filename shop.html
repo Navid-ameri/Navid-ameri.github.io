@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://script.google.com/macros/ https://script.googleusercontent.com/macros/ https://ipwho.is https://api.ipify.org; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://script.google.com/macros/ https://script.googleusercontent.com/macros/ https://ipwho.is https://api.ipify.org https://api.ipquery.io https://api.ipapi.is https://free.freeipapi.com https://api.ip.sb; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types navid; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>نوید عامری | سایت شخصی</title>
@@ -12,8 +12,8 @@
 <link rel="alternate" hreflang="en" href="en/shop.html">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/shabnam-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
-<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/style.css?v=9abc1c537d">
+<script src="js/theme.js?v=9abc1c537d"></script>
 </head>
 <body class="sub">
 <header class="top"><div class="wrap">
@@ -46,7 +46,7 @@
 <button class="fab" data-ask hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /><path d="M7 11h10" /><path d="M7 15h6" /><path d="M7 7h8" /></svg><span>درخواست مشاوره</span></button>
 <dialog class="ask" aria-labelledby="ask-t"><div class="sheet"><button class="round x" type="button" aria-label="بستن"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
 <form novalidate><h2 id="ask-t">درخواست مشاوره</h2><p class="lead">چند خط بنویسید؛ خودم جواب می‌دهم.</p>
-<label class="f"><b>اسم شما</b><input name="name" maxlength="40" autocomplete="name" required><small>اسمتان را بنویسید.</small></label>
+<div class="pair"><label class="f"><b>اسم شما</b><input name="name" maxlength="40" autocomplete="name" required><small>اسمتان را بنویسید.</small></label><label class="f"><b>شهر (اختیاری)</b><input name="city" maxlength="30" autocomplete="address-level2"></label></div>
 <label class="f"><b>شماره تماس یا آیدی تلگرام</b><input name="contact" maxlength="40" dir="ltr" placeholder="09123456789" autocomplete="off" autocapitalize="off" spellcheck="false" required><small>یک شماره‌ی درست یا آیدی تلگرام بنویسید.</small></label>
 <fieldset><legend>چه کاری لازم دارید؟</legend><div class="opts"><label><input type="radio" name="want" value="desk"><span>نرم‌افزار حسابداری فروشگاهی</span></label><label><input type="radio" name="want" value="attendance"><span>نرم‌افزار حضور و غیاب</span></label><label><input type="radio" name="want" value="sites"><span>طراحی سایت</span></label><label><input type="radio" name="want" value="shop" checked><span>فروشگاه اینترنتی</span></label><label><input type="radio" name="want" value="other"><span>کار دیگر</span></label></div></fieldset>
 <label class="f"><b>توضیح (اختیاری)</b><textarea name="text" rows="3" maxlength="400" placeholder="مثلاً: یک سوپرمارکت دارم و…"></textarea></label>
@@ -54,10 +54,11 @@
 <button class="btn fill go" data-wait="در حال ارسال…"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /><path d="M20.7 3.3 9.34 14.66" /></svg><span>ارسال درخواست</span></button>
 <p class="tiny">این فرم و صفحه‌هایی که در سایت دیده‌اید فقط برای نوید فرستاده می‌شود.</p></form>
 <div class="done" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg><h2>درخواستتان فرستاده شد</h2><p>به‌زودی با همان راهی که نوشتید جواب می‌دهم.</p><button class="btn x" type="button">باشه</button></div>
-<div class="fail" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /><path d="M20.7 3.3 9.34 14.66" /></svg><h2>فرم فرستاده نشد</h2><p>اینترنت شما به سرور فرم نرسید. متن آماده است؛ با یک دکمه در تلگرام بفرستید.</p><div class="btns"><a class="btn fill" href="https://t.me/imw_naviiid" target="_blank" rel="noopener noreferrer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 4.2 2.9 11.4c-.7.3-.7 1.2 0 1.4l4.8 1.5 1.9 5.6c.2.6 1 .8 1.4.3l2.6-2.8 4.8 3.5c.5.4 1.2.1 1.4-.5l3-15.3c.1-.7-.5-1.2-1.2-.9z"/><path d="m7.7 14.3 9.6-6.1-7.2 7.4"/></svg>ارسال در تلگرام</a><button class="btn again" type="button">تلاش دوباره</button></div></div>
+<div class="fail" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /><path d="M20.7 3.3 9.34 14.66" /></svg><h2>هنوز فرستاده نشده</h2><p>اینترنت شما الان به سرور فرم نمی‌رسد. درخواستتان همین‌جا می‌ماند و وقتی اینترنت وصل شد و سایت را باز کردید، خودش فرستاده می‌شود. اگر عجله دارید، متن آماده را بفرستید.</p><div class="btns"><a class="btn fill" href="https://t.me/imw_naviiid" target="_blank" rel="noopener noreferrer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 4.2 2.9 11.4c-.7.3-.7 1.2 0 1.4l4.8 1.5 1.9 5.6c.2.6 1 .8 1.4.3l2.6-2.8 4.8 3.5c.5.4 1.2.1 1.4-.5l3-15.3c.1-.7-.5-1.2-1.2-.9z"/><path d="m7.7 14.3 9.6-6.1-7.2 7.4"/></svg>ارسال در تلگرام</a><button class="btn copy-it" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><span data-copy="کپی متن" data-ok="کپی شد">کپی متن</span></button><button class="btn again" type="button">تلاش دوباره</button></div></div>
 </div></dialog>
-<script src="js/app.js"></script>
-<script src="js/visit.js"></script>
-<script src="js/ask.js"></script>
+<script src="js/app.js?v=9abc1c537d"></script>
+<script src="js/box.js?v=9abc1c537d"></script>
+<script src="js/visit.js?v=9abc1c537d"></script>
+<script src="js/ask.js?v=9abc1c537d"></script>
 </body>
 </html>
